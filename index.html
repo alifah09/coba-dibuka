@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Level Up Day, Ama</title>
+  <style>
+    :root {
+      --bg1: #f7e8ec;
+      --bg2: #e7eef6;
+      --bg3: #e8f2ec;
+      --accent: #8f4a5e;
+      --ink: #3c2f36;
+      --card: rgba(255, 255, 255, 0.85);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      height: 100dvh;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2) 55%, var(--bg3));
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      gap: 8px;
+    }
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 14px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn.secondary {
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--ink);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+    .deck {
+      flex: 1;
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+    }
+    .deck::-webkit-scrollbar { display: none; }
+    .slide {
+      min-width: 100%;
+      height: 100%;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      text-align: center;
+      gap: 14px;
+    }
+    .panel {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.07);
+    }
+    h1 { font-size: 26px; color: var(--accent); }
+    .cake { font-size: 64px; cursor: pointer; user-select: none; }
+    .seal {
+      width: 68px; height: 68px; border-radius: 50%;
+      background: var(--accent); color: #fff;
+      display: grid; place-items: center;
+      font-size: 28px; font-weight: 700;
+      margin: 0 auto 12px; cursor: pointer;
+    }
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .photo-card {
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #ece4e8;
+      position: relative;
+      cursor: pointer;
+    }
+    .photo-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-num {
+      position: absolute; bottom: 6px; right: 6px;
+      background: rgba(0, 0, 0, 0.55); color: #fff;
+      font-size: 11px; padding: 2px 7px; border-radius: 999px;
+    }
+    .dots { display: flex; justify-content: center; gap: 8px; padding: 12px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(0, 0, 0, 0.2); border: 0; cursor: pointer; }
+    .dot.active { background: var(--accent); transform: scale(1.2); }
+    .modal {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: #fff; border-radius: 20px; padding: 20px;
+      max-width: 380px; width: 100%; text-align: center;
+    }
+    .modal-box img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <button class="btn secondary" id="audioBtn">Putar Melodi</button>
+    <label class="btn secondary">
+      MP3 <input type="file" id="mp3Input" accept="audio/*" hidden />
+    </label>
+  </div>
+
+  <div class="deck" id="deck">
+    <!-- Slide 1: Cover -->
+    <section class="slide">
+      <div class="panel">
+        <p style="font-size:13px;opacity:.75;">Dari Alifah untuk Ama</p>
+        <h1>Happy level up day</h1>
+        <p style="margin-top:8px;">Selamat ulang tahun ke-19, Ama. Geser ke kanan buat buka kejutannya.</p>
+        <div style="margin-top:16px;"><button class="btn" onclick="goSlide(1)">Mulai</button></div>
+      </div>
+    </section>
+
+    <!-- Slide 2: Cake -->
+    <section class="slide">
+      <div class="panel">
+        <p style="font-size:13px;opacity:.75;">make a wish</p>
+        <div class="cake" id="cake" onclick="blowCandle()">🎂🕯️</div>
+        <p id="wishStatus">Ketuk kue untuk meniup lilin ke-19.</p>
+      </div>
+    </section>
+
+    <!-- Slide 3: Envelope -->
+    <section class="slide">
+      <div class="panel">
+        <div class="seal" onclick="toggleLetter()">A</div>
+        <p id="letterHint">Ketuk segel A untuk membuka surat.</p>
+        <div id="letterBody" style="display:none;margin-top:12px;line-height:1.6;font-size:14px;">
+          Happy level up day, Ama. Semoga di level 19 ini langkahmu makin ringan,
+          hal-hal baik nemuin jalannya, dan kamu selalu dikelilingi orang yang tulus.
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4: Gallery 1 (Foto 1-4) -->
+    <section class="slide">
+      <div class="panel">
+        <strong>Galeri Kenangan (1/2)</strong>
+        <div class="grid-2x2" id="grid1"></div>
+      </div>
+    </section>
+
+    <!-- Slide 5: Gallery 2 (Foto 5-8) -->
+    <section class="slide">
+      <div class="panel">
+        <strong>Galeri Kenangan (2/2)</strong>
+        <div class="grid-2x2" id="grid2"></div>
+      </div>
+    </section>
+
+    <!-- Slide 6: Outro -->
+    <section class="slide">
+      <div class="panel">
+        <h1>19th Chapter</h1>
+        <p style="margin-top:8px;">Happy level up day, Ama. Simpan halaman ini kapan pun kamu mau balik lagi.</p>
+        <div style="margin-top:16px;"><button class="btn secondary" onclick="goSlide(0)">Ulang dari Awal</button></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="dots" id="dots"></div>
+
+  <div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+    <div class="modal-box">
+      <img id="modalImg" src="" alt="" />
+      <h3 id="modalTitle" style="color:var(--accent);margin-bottom:6px;"></h3>
+      <p id="modalText" style="font-size:14px;line-height:1.5;margin-bottom:14px;"></p>
+      <button class="btn" onclick="closeModal()">Tutup</button>
+    </div>
+  </div>
+
+  <audio id="player" loop></audio>
+  <script>
+    const photos = [
+      { file: "foto1.webp", note: "Momen 1 — isi catatanmu di sini." },
+      { file: "foto2.webp", note: "Momen 2 — isi catatanmu di sini." },
+      { file: "foto3.webp", note: "Momen 3 — isi catatanmu di sini." },
+      { file: "foto4.webp", note: "Momen 4 — isi catatanmu di sini." },
+      { file: "1000512464.webp", note: "Momen 5 — slot spesial Ama." },
+      { file: "foto6.webp", note: "Momen 6 — isi catatanmu di sini." },
+      { file: "foto7.webp", note: "Momen 7 — isi catatanmu di sini." },
+      { file: "foto8.webp", note: "Momen 8 — isi catatanmu di sini." }
+    ];
+
+    const deck = document.getElementById("deck");
+    const dotsEl = document.getElementById("dots");
+    const totalSlides = deck.children.length;
+
+    for (let i = 0; i < totalSlides; i++) {
+      const d = document.createElement("button");
+      d.className = "dot" + (i === 0 ? " active" : "");
+      d.onclick = () => goSlide(i);
+      dotsEl.appendChild(d);
+    }
+
+    function goSlide(i) {
+      deck.scrollTo({ left: i * deck.clientWidth, behavior: "smooth" });
+    }
+
+    deck.addEventListener("scroll", () => {
+      const idx = Math.round(deck.scrollLeft / deck.clientWidth);
+      [...dotsEl.children].forEach((d, i) => d.classList.toggle("active", i === idx));
+    });
+
+    function blowCandle() {
+      document.getElementById("cake").textContent = "🎂✨";
+      document.getElementById("wishStatus").textContent = "Lilin ditiup! Happy level up day, Ama.";
+    }
+
+    function toggleLetter() {
+      const body = document.getElementById("letterBody");
+      const open = body.style.display === "block";
+      body.style.display = open ? "none" : "block";
+      document.getElementById("letterHint").textContent = open
+        ? "Ketuk segel A untuk membuka surat."
+        : "Surat untuk Ama:";
+    }
+
+    function renderGrid(targetId, list, offset) {
+      const el = document.getElementById(targetId);
+      list.forEach((item, i) => {
+        const num = offset + i + 1;
+        const card = document.createElement("div");
+        card.className = "photo-card";
+        card.innerHTML = `<img src="${item.file}" alt="Foto ${num}" onerror="this.style.opacity=0.25" /><span class="photo-num">${num}</span>`;
+        card.onclick = () => openModal(item.file, `Foto #${num}`, item.note);
+        el.appendChild(card);
+      });
+    }
+    renderGrid("grid1", photos.slice(0, 4), 0);
+    renderGrid("grid2", photos.slice(4, 8), 4);
+
+    function openModal(src, title, text) {
+      document.getElementById("modalImg").src = src;
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalText").textContent = text;
+      document.getElementById("modal").classList.add("open");
+    }
+    function closeModal() {
+      document.getElementById("modal").classList.remove("open");
+    }
+
+    let ctx, timer, playing = false;
+    const player = document.getElementById("player");
+    const audioBtn = document.getElementById("audioBtn");
+
+    function startChime() {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46];
+      let step = 0;
+      const playNote = () => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = notes[step % notes.length];
+        gain.gain.setValueAtTime(0.04, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.9);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.95);
+        step++;
+      };
+      playNote();
+      timer = setInterval(playNote, 900);
+    }
+
+    audioBtn.onclick = async () => {
+      if (player.src) {
+        if (player.paused) { await player.play(); audioBtn.textContent = "Jeda Lagu"; }
+        else { player.pause(); audioBtn.textContent = "Putar Lagu"; }
+        return;
+      }
+      if (!playing) { startChime(); playing = true; audioBtn.textContent = "Stop Melodi"; }
+      else { clearInterval(timer); playing = false; audioBtn.textContent = "Putar Melodi"; }
+    };
+
+    document.getElementById("mp3Input").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      clearInterval(timer); playing = false;
+      player.src = URL.createObjectURL(file);
+      player.play();
+      audioBtn.textContent = "Jeda Lagu";
+    });
+  </script>
+</body>
+</html>
